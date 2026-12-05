@@ -1,0 +1,2 @@
+python-sat>=1.8.dev13
+pygame>=2.5,<3
