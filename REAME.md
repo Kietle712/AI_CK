@@ -83,9 +83,25 @@ directory containing it:
 python -m task2_tank_battle.game_ui --p1 other_team:MyAgent --p2 heuristic-alpha-beta --plugin-dir ../other_team
 ```
 
+A single `.py` file can be given directly, as a relative path, an absolute
+path, or a Windows path (the class name is taken after the last colon):
+
+```bash
+python -m task2_tank_battle.game_ui --p1 task2_tank_battle/plugin_example/greedy_agent.py:GreedyAgent --p2 heuristic-alpha-beta
+python -m task2_tank_battle.game_ui --p1 "C:\teams\other_team\agent.py:MyAgent" --p2 minimax
+```
+
 The class may take `depth=...` or have a no-argument constructor. It must
 implement `choose_action(state, player)` and return an `Action` or one of the
-six action strings. The shared API is in `task2_tank_battle/model.py`.
+six action names (upper or lower case). The agent receives a copy of the state,
+so it cannot change the real game. If it raises an error or returns an illegal
+action, the UI plays `STAY` for that turn and shows the reason in the side
+panel, so a match between two groups' agents is never stopped by one bad move.
+The shared API is in `task2_tank_battle/model.py`; `plugin_example/greedy_agent.py`
+is a self-contained example that imports nothing from this package.
+
+Useful options: `--move-delay 250` (pause between agent moves, ms),
+`--max-plies N`, `--exit-on-game-over` and `--screenshot out.png`.
 
 ## Task 3 - Kakuro
 
@@ -96,13 +112,34 @@ uses backtracking with MRV, degree tie-breaking, and least-constraining-value
 ordering. The two boards in `puzzle_data.py` are transcribed from the example
 and complex test figure in the assignment.
 
+For speed, the run propagator checks each digit combination of a clue with a
+small bipartite matching instead of enumerating every ordered tuple; the
+result is identical (verified by unit tests) and up to about 60 times faster
+on long runs. `solve_with_restarts` adds randomized restarts with a doubling
+node limit, which removes the thrashing seen on large random boards.
+
 ```bash
-python -m task3_kakuro.experiment --runs 5 --csv results/kakuro.csv
+python -m task3_kakuro.experiment --runs 10 --csv results/kakuro.csv
 python -m task3_kakuro.kakuro_ui --puzzle complex
 ```
+
+The experiment solves every board 10 times, validates each answer, proves
+whether the solution is unique, and then runs a stress/ablation study on 40
+seeded random boards (`results/kakuro_ablation.csv`). Use `--stress 0` to skip
+the ablation.
 
 The UI shows the domains in white cells and can play the recorded guesses,
 propagation reductions, contradictions, and backtracking steps. The complex
 9 by 9 assignment test is selected by default; Next Puzzle also includes a
 small 4 by 4 board whose trace demonstrates failed search branches and domain
 restoration. Use Solve, Step, Play/Pause, Reset, or Next Puzzle.
+
+## Tests
+
+```bash
+python -m unittest task2_tank_battle.test_plugins task3_kakuro.test_kakuro -v
+```
+
+The Tank Battle tests load agents as `module:Class`, packages, relative,
+absolute and Windows-style file paths, and play short games through the real
+PyGame loop with SDL's dummy video driver (no window is opened).
