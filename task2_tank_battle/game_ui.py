@@ -6,19 +6,64 @@ import argparse
 
 try:
     from .model import Action, GameState
-    from .plugins import load_agent
+    from .plugins import PluginError, load_agent, normalize_action
 except ImportError:  # direct script execution from this task folder
     from model import Action, GameState
-    from plugins import load_agent
+    from plugins import PluginError, load_agent, normalize_action
+
+
+def wrap_text(value: str, font: object, max_width: int, max_lines: int = 3) -> list[str]:
+    """Split ``value`` into lines that fit ``max_width`` pixels."""
+    lines: list[str] = []
+    current = ""
+    for word in value.split():
+        candidate = f"{current} {word}".strip()
+        if current and font.size(candidate)[0] > max_width:
+            lines.append(current)
+            current = word
+        else:
+            current = candidate
+    if current:
+        lines.append(current)
+    if len(lines) > max_lines:
+        lines = lines[:max_lines]
+        lines[-1] = lines[-1].rstrip(".") + "..."
+    return lines
+
+
+def short_label(spec: str, max_chars: int = 40) -> str:
+    """Readable player label: ``folder/file.py:Class`` becomes ``file.py:Class``."""
+    module, separator, name = spec.rpartition(":")
+    if separator:
+        module = module.replace("\\", "/").rsplit("/", 1)[-1]
+        spec = f"{module}:{name}"
+    return spec if len(spec) <= max_chars else spec[:max_chars - 3] + "..."
 
 
 def run_game(p1_spec: str, p2_spec: str, *, depth: int = 3,
              plugin_dir: str | None = None, scenario_seed: int = 0,
-             board_size: int = 11) -> None:
+             board_size: int = 11, move_delay_ms: int = 250,
+             max_plies: int | None = None, screenshot: str | None = None,
+             exit_on_game_over: bool = False) -> GameState:
+    """Run the PyGame loop and return the final state.
+
+    ``max_plies``, ``screenshot`` and ``exit_on_game_over`` make unattended
+    runs possible (demo recording, smoke tests with a dummy video driver).
+    An external agent that raises an exception or returns an illegal action
+    plays ``STAY`` for that turn and the problem is shown in the side panel.
+    """
     try:
         import pygame
     except ImportError as exc:
         raise RuntimeError("PyGame is required for the interface; install requirements.txt") from exc
+
+    # Load every agent first so a bad plugin fails before a window opens.
+    human = "human"
+    agents = [None, None]
+    specs = [p1_spec, p2_spec]
+    for side, spec in enumerate(specs):
+        if spec != human:
+            agents[side] = load_agent(spec, depth=depth, plugin_dir=plugin_dir)
 
     pygame.init()
     cell = 52
@@ -37,18 +82,15 @@ def run_game(p1_spec: str, p2_spec: str, *, depth: int = 3,
         "p2": (255, 112, 100), "base1": (26, 111, 188), "base2": (186, 53, 47),
         "bullet": (255, 221, 91), "white": (237, 241, 247), "muted": (173, 183, 199),
     }
-    human = "human"
-    agents = [None, None]
-    specs = [p1_spec, p2_spec]
-    for side, spec in enumerate(specs):
-        if spec != human:
-            agents[side] = load_agent(spec, depth=depth, plugin_dir=plugin_dir)
 
     scenario = scenario_seed
     state = GameState.new_game(scenario, board_size)
     last_search = [None, None]
+    agent_errors = [0, 0]
     message = "Player 1: arrows move | Space: fire | S: stay | R: restart"
     running = True
+    plies = 0
+    next_agent_time = 0
 
     def cell_rect(point: tuple[int, int]) -> "pygame.Rect":
         x, y = point
@@ -104,13 +146,21 @@ def run_game(p1_spec: str, p2_spec: str, *, depth: int = 3,
             base = state.bases[side]
             color = colors["p1"] if side == 0 else colors["p2"]
             y = panel_y + 48 + side * 112
-            draw_text(screen, f"Player {side + 1}: {specs[side]}", panel_x + 18, y, color)
+            label = f"Player {side + 1}: {short_label(specs[side])}"
+            while font.size(label)[0] > panel.width - 30 and len(label) > 12:
+                label = label[:-4] + "..."
+            draw_text(screen, label, panel_x + 18, y, color)
             draw_text(screen, f"Tank {tank.hp}/6 HP", panel_x + 18, y + 27, colors["muted"])
             draw_text(screen, f"Base {base.hp}/9 HP", panel_x + 18, y + 51, colors["muted"])
             stats = last_search[side]
-            if stats is not None:
-                draw_text(screen, f"Nodes {stats.nodes:,} | depth {stats.max_depth_reached}",
+            nodes = getattr(stats, "nodes", None)
+            reached = getattr(stats, "max_depth_reached", None)
+            if nodes is not None and reached is not None:
+                draw_text(screen, f"Nodes {nodes:,} | depth {reached}",
                           panel_x + 18, y + 74, colors["muted"], small_font)
+            if agent_errors[side]:
+                draw_text(screen, f"Agent errors: {agent_errors[side]}",
+                          panel_x + 18, y + 90, colors["p2"], small_font)
         turn_y = panel_y + 285
         if state.terminal:
             result = "Draw" if state.winner == -1 else f"Player {state.winner + 1} wins"
@@ -125,15 +175,20 @@ def run_game(p1_spec: str, p2_spec: str, *, depth: int = 3,
                       turn_y + 46, colors["muted"], small_font)
             draw_text(screen, "SPACE: fire  |  S: stay", panel_x + 18,
                       turn_y + 70, colors["muted"], small_font)
-        draw_text(screen, message[:38], panel_x + 18, panel.bottom - 42,
-                  colors["muted"], small_font)
+        lines = wrap_text(message, small_font, panel.width - 36)
+        for index, line in enumerate(lines):
+            draw_text(screen, line, panel_x + 18,
+                      panel.bottom - 18 - (len(lines) - index) * 18,
+                      colors["muted"], small_font)
         pygame.display.flip()
 
     def restart() -> None:
-        nonlocal state, scenario, message
+        nonlocal state, scenario, message, plies
         scenario += 1
         state = GameState.new_game(scenario, board_size)
         last_search[:] = [None, None]
+        agent_errors[:] = [0, 0]
+        plies = 0
         message = "New game started"
 
     key_actions = {
@@ -153,19 +208,38 @@ def run_game(p1_spec: str, p2_spec: str, *, depth: int = 3,
                     restart()
                 elif (not state.terminal and specs[state.to_move] == human
                       and event.key in key_actions):
+                    player = state.to_move
                     action = key_actions[event.key]
                     state.apply_action(action)
-                    message = f"Player {1 - state.to_move} chose {action.value}"
+                    plies += 1
+                    message = f"Player {player + 1} chose {action.value}"
 
-        if not state.terminal and specs[state.to_move] != human:
+        if (running and not state.terminal and specs[state.to_move] != human
+                and pygame.time.get_ticks() >= next_agent_time):
             player = state.to_move
             agent = agents[player]
-            action = Action(agent.choose_action(state.clone(), player))
+            try:
+                # The agent receives a copy, so it cannot change the real game.
+                action = normalize_action(agent.choose_action(state.clone(), player))
+                message = f"Player {player + 1} chose {action.value}"
+            except Exception as exc:  # keep the match alive if a plugin fails
+                agent_errors[player] += 1
+                action = Action.STAY
+                reason = str(exc) if isinstance(exc, PluginError) else type(exc).__name__
+                message = f"Player {player + 1} agent error ({reason}); STAY played"
             last_search[player] = getattr(agent, "last_stats", None)
             state.apply_action(action)
-            message = f"Player {player + 1} chose {action.value}"
+            plies += 1
+            next_agent_time = pygame.time.get_ticks() + move_delay_ms
         draw()
+        if max_plies is not None and plies >= max_plies:
+            running = False
+        if exit_on_game_over and state.terminal:
+            running = False
+    if screenshot:
+        pygame.image.save(screen, screenshot)
     pygame.quit()
+    return state
 
 
 def main() -> None:
@@ -177,9 +251,26 @@ def main() -> None:
     parser.add_argument("--plugin-dir", help="folder containing other groups' agent modules")
     parser.add_argument("--seed", type=int, default=0)
     parser.add_argument("--size", type=int, default=11)
+    parser.add_argument("--move-delay", type=int, default=250,
+                        help="milliseconds between two agent moves (visual pacing)")
+    parser.add_argument("--max-plies", type=int,
+                        help="close the window after this many actions")
+    parser.add_argument("--exit-on-game-over", action="store_true",
+                        help="close the window when the game ends")
+    parser.add_argument("--screenshot", help="save the last frame to this PNG file")
     args = parser.parse_args()
-    run_game(args.p1, args.p2, depth=args.depth, plugin_dir=args.plugin_dir,
-             scenario_seed=args.seed, board_size=args.size)
+    try:
+        final = run_game(args.p1, args.p2, depth=args.depth, plugin_dir=args.plugin_dir,
+                         scenario_seed=args.seed, board_size=args.size,
+                         move_delay_ms=args.move_delay, max_plies=args.max_plies,
+                         screenshot=args.screenshot,
+                         exit_on_game_over=args.exit_on_game_over)
+    except (PluginError, ImportError) as exc:
+        parser.error(f"cannot load agent: {exc}")
+    result = ("in progress" if not final.terminal else
+              "draw" if final.winner == -1 else f"player {final.winner + 1} wins")
+    print(f"Round {final.round_number}: {result}; "
+          f"tank HP {[t.hp for t in final.tanks]}, base HP {[b.hp for b in final.bases]}")
 
 
 if __name__ == "__main__":
