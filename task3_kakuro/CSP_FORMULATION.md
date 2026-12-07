@@ -29,3 +29,21 @@ domain snapshot and records a backtrack event. The assignment's complex board
 is solved and validated by `experiment.py`; a supplemental 4 by 4 search-demo
 board makes failed branches visible in the UI even though strong propagation
 solves the provided boards without guesses.
+
+## Task 3.3 — Solver trace visualization
+
+The PyGame interface replays the solver's recorded domain snapshots. White
+cells show their remaining digits. Blue marks domains changed since the
+previous trace event, and the yellow border marks the variable associated with
+the current step. The side panel shows the event, its reason, and its search
+depth. Solve records the trace, Step and Previous navigate it, Play/Pause
+controls playback, and Reset restores the initial domains.
+
+| Evidence | Observation |
+|---|---|
+| [Propagation on the 5 × 5 example](../results/kakuro_propagation.png) | A run constraint removes digits from a highlighted variable's domain. |
+| [Backtracking on the 4 × 4 demo](../results/kakuro_backtracking.png) | The solver rejects a guess and restores several domains. The trace contains two backtrack events. |
+| [Solved 9 × 9 assignment board](../results/kakuro_complex_solved.png) | The trace reaches a valid solution for all 48 white cells and 28 runs through propagation. |
+
+Launch the UI from the project directory with `python -m task3_kakuro.kakuro_ui
+--puzzle complex`. Use **Next puzzle** to open the example or backtracking demo.

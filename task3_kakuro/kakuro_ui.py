@@ -61,6 +61,19 @@ def run_ui(initial_puzzle: str = "complex") -> None:
                   use_font=font) -> None:
         screen.blit(use_font.render(text, True, color), (x, y))
 
+    def draw_wrapped(text: str, x: int, y: int, width: int) -> None:
+        line = ""
+        for word in text.split():
+            candidate = f"{line} {word}" if line else word
+            if line and small_font.size(candidate)[0] > width:
+                draw_text(line, x, y, color=colors["muted"], use_font=small_font)
+                y += small_font.get_linesize() + 3
+                line = word
+            else:
+                line = candidate
+        if line:
+            draw_text(line, x, y, color=colors["muted"], use_font=small_font)
+
     def button(name: str, label: str, rect: "pygame.Rect") -> None:
         button_rects[name] = rect
         pygame.draw.rect(screen, colors["button"], rect, border_radius=7)
@@ -86,14 +99,24 @@ def run_ui(initial_puzzle: str = "complex") -> None:
         status = ("Solution found. Step through the recorded CSP trace."
                   if assignment is not None else "No solution found; inspect the trace.")
 
-    def step_forward() -> None:
+    def step(offset: int) -> None:
         nonlocal trace_index, current_event, view_domains, playing
-        if trace_index + 1 < len(solver.trace):
-            trace_index += 1
+        target = trace_index + offset
+        if 0 <= target < len(solver.trace):
+            trace_index = target
             current_event = solver.trace[trace_index]
             view_domains = dict(current_event.domains)
-        else:
+        if target >= len(solver.trace) - 1:
             playing = False
+
+    def toggle_play() -> None:
+        nonlocal playing, trace_index
+        if not solver.trace:
+            solve_board()
+        elif trace_index == len(solver.trace) - 1:
+            trace_index = -1
+            step(1)
+        playing = trace_index < len(solver.trace) - 1 and not playing
 
     def switch_puzzle() -> None:
         nonlocal puzzle_key, puzzle, status
@@ -109,21 +132,28 @@ def run_ui(initial_puzzle: str = "complex") -> None:
         draw_text(puzzle.name, margin_x + 250, 31, color=colors["muted"])
 
         selected = current_event.variable if current_event is not None else None
+        previous_domains = solver.trace[trace_index - 1].domains if trace_index > 0 else view_domains
         for r, row in enumerate(puzzle.tokens):
             for c, token in enumerate(row):
                 rect = cell_rect(r, c)
                 if token == "W":
-                    pygame.draw.rect(screen, colors["white"], rect)
-                    pygame.draw.rect(screen, colors["line"], rect, 1)
                     cell = (r, c)
-                    domain = view_domains.get(cell, tuple(range(1, 10)))
+                    domain = view_domains[cell]
+                    changed = domain != previous_domains[cell]
+                    fill = (255, 216, 216) if not domain else (196, 230, 253) if changed else colors["white"]
+                    pygame.draw.rect(screen, fill, rect)
+                    pygame.draw.rect(screen, colors["line"], rect, 1)
                     if len(domain) == 1:
-                        draw_text(str(domain[0]), rect.centerx - 7, rect.y + 10,
-                                  color=colors["ink"], use_font=number_font)
-                    elif domain:
-                        line = " ".join(map(str, domain))
-                        draw_text(line[:19], rect.x + 3, rect.bottom - 19,
-                                  color=(53, 103, 143), use_font=small_font)
+                        number = number_font.render(str(domain[0]), True, colors["ink"])
+                        screen.blit(number, number.get_rect(center=rect.center))
+                    elif not domain:
+                        draw_text("Empty", rect.x + 11, rect.centery - 8, color=colors["ink"])
+                    else:
+                        for digit in domain:
+                            digit_row, digit_col = divmod(digit - 1, 3)
+                            draw_text(str(digit), rect.x + 10 + digit_col * 18,
+                                      rect.y + 5 + digit_row * 18,
+                                      color=(53, 103, 143), use_font=small_font)
                     if cell == selected:
                         pygame.draw.rect(screen, colors["highlight"], rect, 4)
                 else:
@@ -149,6 +179,7 @@ def run_ui(initial_puzzle: str = "complex") -> None:
                pygame.Rect(panel_x + 191, btn_y, 76, 34))
         button("reset", "Reset", pygame.Rect(panel_x + 276, btn_y, 66, 34))
         button("switch", "Next puzzle", pygame.Rect(panel_x + 16, btn_y + 45, 140, 34))
+        button("previous", "Previous", pygame.Rect(panel_x + 165, btn_y + 45, 100, 34))
         draw_text("Constraint model", panel_x + 16, btn_y + 97,
                   color=colors["accent"], use_font=title_font)
         draw_text(f"Variables: {len(puzzle.white_cells)} white cells", panel_x + 16, btn_y + 135)
@@ -168,24 +199,19 @@ def run_ui(initial_puzzle: str = "complex") -> None:
         draw_text(f"Time: {solver.stats.elapsed_seconds:.4f} s", panel_x + 16,
                   btn_y + 379)
 
-        trace_y = btn_y + 425
+        trace_y = btn_y + 410
+        depth = current_event.depth if current_event is not None else 0
         draw_text(f"Trace: {trace_index + 1 if trace_index >= 0 else 0}/"
-                  f"{len(solver.trace)}", panel_x + 16, trace_y,
+                  f"{len(solver.trace)}  |  Search depth: {depth}", panel_x + 16, trace_y,
                   color=colors["highlight"])
         if current_event is not None:
             draw_text(current_event.kind.upper(), panel_x + 16, trace_y + 28,
                       color=colors["green"] if current_event.kind in ("propagate", "solved")
                       else colors["red"] if current_event.kind == "contradiction"
                       else colors["highlight"])
-            detail = current_event.detail
-            for line_no in range(3):
-                chunk = detail[line_no * 42:(line_no + 1) * 42]
-                if chunk:
-                    draw_text(chunk, panel_x + 16, trace_y + 53 + line_no * 19,
-                              color=colors["muted"], use_font=small_font)
-        draw_text(status[:48], panel_x + 16, panel.bottom - 47,
-                  color=colors["muted"], use_font=small_font)
-        draw_text("Domains appear inside each white cell.", margin_x,
+            draw_wrapped(current_event.detail, panel_x + 16, trace_y + 53, panel.width - 32)
+        draw_wrapped(status, panel_x + 16, panel.bottom - 40, panel.width - 32)
+        draw_text("Blue: changed domain   |   Yellow border: current variable", margin_x,
                   top + max_height * cell_size + 8, color=colors["muted"], use_font=small_font)
         pygame.display.flip()
 
@@ -194,7 +220,7 @@ def run_ui(initial_puzzle: str = "complex") -> None:
         elapsed = clock.tick(60)
         last_step_ms += elapsed
         if playing and last_step_ms >= 180:
-            step_forward()
+            step(1)
             last_step_ms = 0
         for event in pygame.event.get():
             if event.type == pygame.QUIT:
@@ -207,11 +233,12 @@ def run_ui(initial_puzzle: str = "complex") -> None:
                         solve_board()
                     elif name == "step":
                         playing = False
-                        step_forward()
+                        step(1)
+                    elif name == "previous":
+                        playing = False
+                        step(-1)
                     elif name == "play":
-                        if not solver.trace:
-                            solve_board()
-                        playing = not playing
+                        toggle_play()
                     elif name == "reset":
                         reset_board()
                     elif name == "switch":
@@ -220,10 +247,11 @@ def run_ui(initial_puzzle: str = "complex") -> None:
             elif event.type == pygame.KEYDOWN:
                 if event.key == pygame.K_ESCAPE:
                     running = False
-                elif event.key == pygame.K_RIGHT:
-                    step_forward()
+                elif event.key in (pygame.K_LEFT, pygame.K_RIGHT):
+                    playing = False
+                    step(1 if event.key == pygame.K_RIGHT else -1)
                 elif event.key == pygame.K_SPACE:
-                    playing = not playing
+                    toggle_play()
                 elif event.key == pygame.K_s:
                     solve_board()
         draw()

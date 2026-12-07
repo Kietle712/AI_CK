@@ -25,10 +25,41 @@
 `SearchAgent` uses depth-limited minimax. `MinimaxAgent` evaluates cutoffs with
 the material evaluator; `AlphaBetaAgent` adds alpha-beta bounds without changing
 the evaluation. `HeuristicMinimaxAgent` uses the richer evaluator; the final
-configuration combines it with alpha-beta pruning and action ordering. All
-algorithms use the same six actions and transition function. The experiment
-calls each configuration at the same depth on the same seeded states, recording
-nodes, leaves, cutoffs, depth, time, and a common two-action-horizon score.
+configuration combines it with alpha-beta pruning. During interactive play it
+also orders actions by estimated value. All algorithms use the same six actions
+and transition function.
 
 The PyGame interface uses the same `GameState` and can import another group's
 agent using `module:ClassName`; see the root README for the interface contract.
+
+## Task 2.2 — Search comparison
+
+The benchmark evaluates player 1's next action in eight shared positions on
+11 × 11 boards. The positions cover two initial layouts, two openings with
+bullets in flight, and four tactical positions involving facing tanks, low HP,
+or destructible cover. All four configurations use the same action order and
+three-ply depth limit. A ply is one player's action. Each configuration runs
+five times per position on Windows 11 with Python 3.14.0 and an AMD Ryzen 5
+7640HS. Time is the mean of the eight per-position medians. Node counts include
+the root and terminal states.
+
+| Configuration | Mean nodes | Mean cutoffs | Depth reached | Time (ms) | Mean two-action score |
+|---|---:|---:|---:|---:|---:|
+| Minimax | 253.75 | 0 | 3 | 0.7166 | -4.510 |
+| Alpha-Beta | 59.00 | 10.00 | 3 | 0.1721 | -4.510 |
+| Heuristic Minimax | 253.75 | 0 | 3 | 0.9143 | -2.116 |
+| Heuristic Minimax + Alpha-Beta | 109.00 | 17.75 | 3 | 0.4098 | -2.116 |
+
+Alpha-Beta reduced the average explored states by 76.7% with material
+evaluation and by 57.0% with the richer heuristic. In each pair, it preserved
+the root score and selected action in all eight positions. The shared
+two-action score evaluates the chosen action after the opponent's worst reply
+and the resulting bullet phase with the same heuristic for all agents. It
+measures short-horizon position quality. Match win rate would require complete
+games against controlled opponents.
+
+Run from the project directory to reproduce [the CSV](../results/tank.csv).
+
+```bash
+python -m task2_tank_battle.experiments --depth 3 --scenarios 8 --repeats 5 --csv results/tank.csv
+```

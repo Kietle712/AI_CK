@@ -5,6 +5,12 @@
 **Meaning of percentages:** Estimated readiness against the checked requirements,
 not a prediction or guarantee of the instructor's grade.
 
+**Member 3 update — 2026-12-07.** The Tank Battle comparison now has a
+[persistent CSV](results/tank.csv) and a [report table](task2_tank_battle/FORMULATION.md#task-22--search-comparison).
+The Kakuro trace UI wraps status messages, highlights domain updates, and
+ships with [three verification figures](task3_kakuro/CSP_FORMULATION.md#task-33--solver-trace-visualization).
+The dated audit below records the project state before these updates.
+
 ## Completion estimate
 
 | Task / requirement | Estimate | Status |

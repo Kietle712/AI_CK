@@ -36,6 +36,15 @@ class SearchStats:
     elapsed_seconds: float
 
 
+def facing_base_bonus(state: GameState, player: int) -> float:
+    tank = state.tanks[player]
+    base = state.bases[1 - player]
+    dx, dy = base.x - tank.x, base.y - tank.y
+    heading_x, heading_y = tank.facing
+    aligned = (dy == 0 and dx * heading_x > 0) or (dx == 0 and dy * heading_y > 0)
+    return 2.0 if aligned else 0.0
+
+
 def evaluate_state(state: GameState, player: int, *, heuristic: bool) -> float:
     """Return a zero-sum value from ``player``'s perspective."""
     if state.terminal:
@@ -53,13 +62,7 @@ def evaluate_state(state: GameState, player: int, *, heuristic: bool) -> float:
         own_base, enemy_base = state.bases[player], state.bases[opponent]
         value += 0.8 * (manhattan(enemy_tank.position, own_base.position)
                         - manhattan(own_tank.position, enemy_base.position))
-        target = enemy_base.position
-        if own_tank.facing[0] and own_tank.y == target[1]:
-            if (target[0] - own_tank.x) * own_tank.facing[0] > 0:
-                value += 2.0
-        if own_tank.facing[1] and own_tank.x == target[0]:
-            if (target[1] - own_tank.y) * own_tank.facing[1] > 0:
-                value += 2.0
+        value += facing_base_bonus(state, player) - facing_base_bonus(state, opponent)
         # A bullet closer to a live enemy is a small tactical advantage.
         for bullet in state.bullets:
             enemy = 1 - bullet.owner
@@ -91,12 +94,17 @@ class SearchAgent:
         return [action for _, action in scored]
 
     def choose_action(self, state: GameState, player: int) -> Action:
-        if state.terminal:
-            return Action.STAY
         if player not in (0, 1):
             raise ValueError("player must be 0 or 1")
+        if state.terminal:
+            self.last_stats = SearchStats(
+                Action.STAY, evaluate_state(state, player, heuristic=self.heuristic),
+                1, 1, 0, 0, 0.0,
+            )
+            return Action.STAY
         self._root = player
-        nodes = leaves = cutoffs = max_reached = 0
+        nodes = 1  # Include the root in the same way as descendant states.
+        leaves = cutoffs = max_reached = 0
         started = perf_counter()
 
         def search(current: GameState, depth: int, alpha: float, beta: float) -> float:
@@ -112,13 +120,16 @@ class SearchAgent:
                 value = search(current.successor(action), depth - 1, alpha, beta)
                 if maximizing:
                     best = max(best, value)
-                    alpha = max(alpha, best)
                 else:
                     best = min(best, value)
-                    beta = min(beta, best)
-                if self.alpha_beta and alpha >= beta:
-                    cutoffs += 1
-                    break
+                if self.alpha_beta:
+                    if maximizing:
+                        alpha = max(alpha, best)
+                    else:
+                        beta = min(beta, best)
+                    if alpha >= beta:
+                        cutoffs += 1
+                        break
             return best
 
         maximizing = state.to_move == player
@@ -130,10 +141,11 @@ class SearchAgent:
             if ((maximizing and score > best_score)
                     or (not maximizing and score < best_score)):
                 best_score, best_action = score, action
-            if maximizing:
-                alpha = max(alpha, best_score)
-            else:
-                beta = min(beta, best_score)
+            if self.alpha_beta:
+                if maximizing:
+                    alpha = max(alpha, best_score)
+                else:
+                    beta = min(beta, best_score)
         self.last_stats = SearchStats(best_action, best_score, nodes, leaves,
                                       cutoffs, max_reached,
                                       perf_counter() - started)
@@ -156,8 +168,8 @@ class HeuristicMinimaxAgent(SearchAgent):
 
 
 class HeuristicAlphaBetaAgent(SearchAgent):
-    def __init__(self, depth: int = 3) -> None:
-        super().__init__(depth, heuristic=True, alpha_beta=True, order_actions=True)
+    def __init__(self, depth: int = 3, *, order_actions: bool = True) -> None:
+        super().__init__(depth, heuristic=True, alpha_beta=True, order_actions=order_actions)
 
 
 class RandomAgent:
