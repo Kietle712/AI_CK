@@ -1,28 +1,16 @@
 N,algorithm,trials,success_rate,clauses,mean_steps,mean_restarts,mean_time_seconds
-4,Glucose3,1,1,80,,,0.001593800
-4,Min-Conflicts,30,1.000,,9.87,0,0.000335313
-4,Min-Conflicts (most-conflicted),30,1.000,,10.03,0,0.000286720
-6,Glucose3,1,1,296,,,0.000913000
-6,Min-Conflicts,30,1.000,,348.83,0.17,0.011517810
-6,Min-Conflicts (most-conflicted),30,1.000,,475.83,0.33,0.013213247
-8,Glucose3,1,1,736,,,0.000793000
-8,Min-Conflicts,30,1.000,,103.77,0.03,0.004909503
-8,Min-Conflicts (most-conflicted),30,1.000,,194.87,0.13,0.012455963
-10,Glucose3,1,1,1480,,,0.002465300
-10,Min-Conflicts,30,1.000,,189.33,0.03,0.013488867
-10,Min-Conflicts (most-conflicted),30,1.000,,243.97,0.1,0.019019570
-12,Glucose3,1,1,2608,,,0.002652300
-12,Min-Conflicts,30,1.000,,109.23,0.03,0.010818063
-12,Min-Conflicts (most-conflicted),30,1.000,,218.33,0.1,0.022267793
-### Experimental results
-
-Glucose3 was run once for each board size. The solver reported SAT for every
-tested value of N.
-
-| N | Result | CNF clauses | Solver time (seconds) |
-|---:|:---:|---:|---:|
-| 4 | SAT | 80 | 0.001593800 |
-| 6 | SAT | 296 | 0.000913000 |
-| 8 | SAT | 736 | 0.000793000 |
-| 10 | SAT | 1,480 | 0.002465300 |
-| 12 | SAT | 2,608 | 0.002652300 |
+4,Glucose3,1,1,80,,,0.000599600
+4,Min-Conflicts,30,1.000,,9.87,0,0.000137703
+4,Min-Conflicts (most-conflicted),30,1.000,,10.03,0,0.000134733
+6,Glucose3,1,1,296,,,0.000482600
+6,Min-Conflicts,30,1.000,,348.83,0.17,0.008304027
+6,Min-Conflicts (most-conflicted),30,1.000,,475.83,0.33,0.011253023
+8,Glucose3,1,1,736,,,0.000724500
+8,Min-Conflicts,30,1.000,,103.77,0.03,0.004735203
+8,Min-Conflicts (most-conflicted),30,1.000,,194.87,0.13,0.011984903
+10,Glucose3,1,1,1480,,,0.001445000
+10,Min-Conflicts,30,1.000,,189.33,0.03,0.010271997
+10,Min-Conflicts (most-conflicted),30,1.000,,243.97,0.1,0.013335773
+12,Glucose3,1,1,2608,,,0.002460500
+12,Min-Conflicts,30,1.000,,109.23,0.03,0.007567140
+12,Min-Conflicts (most-conflicted),30,1.000,,218.33,0.1,0.016539863

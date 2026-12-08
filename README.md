@@ -39,7 +39,7 @@ restarts.
 python -m task1_nqueens.nqueens_ui
 python -m task1_nqueens.nqueens 8 --solver glucose
 python -m task1_nqueens.nqueens 50 --solver heuristic --seed 7
-python -m task1_nqueens.experiment --sizes 4 6 8 10 12 --trials 30 --csv results/nqueens_req3.csv
+python -m task1_nqueens.experiment --sizes 4 6 8 10 12 --trials 30 --csv results/nqueens.csv.csv
 ```
 
 The PyGame interface lets you choose N and display solutions from Glucose3,

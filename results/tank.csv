@@ -1,37 +1,37 @@
 scenario,position_type,algorithm,depth_limit,repeats,action,explored_nodes,leaf_states,alpha_beta_cutoffs,depth_reached,elapsed_ms,common_round_score,agent_search_score
-0,opening,Minimax,3,5,MOVE_UP,259,216,0,3,0.6896,-3.6,0.0
-0,opening,Alpha-Beta,3,5,MOVE_UP,59,41,10,3,0.1588,-3.6,0.0
-0,opening,Heuristic Minimax,3,5,MOVE_RIGHT,259,216,0,3,0.8874,0.0,0.8
-0,opening,Heuristic Minimax + Alpha-Beta,3,5,MOVE_RIGHT,145,111,18,3,0.5064,0.0,0.8
-1,opening,Minimax,3,5,MOVE_UP,259,216,0,3,0.6814,-3.6,0.0
-1,opening,Alpha-Beta,3,5,MOVE_UP,59,41,10,3,0.1593,-3.6,0.0
-1,opening,Heuristic Minimax,3,5,MOVE_RIGHT,259,216,0,3,0.8853,0.0,0.8
-1,opening,Heuristic Minimax + Alpha-Beta,3,5,MOVE_RIGHT,145,111,18,3,0.4976,0.0,0.8
-2,opening_with_bullets,Minimax,3,5,MOVE_UP,259,216,0,3,0.9133,-0.038,0.0
-2,opening_with_bullets,Alpha-Beta,3,5,MOVE_UP,59,41,10,3,0.2261,-0.038,0.0
-2,opening_with_bullets,Heuristic Minimax,3,5,MOVE_RIGHT,259,216,0,3,1.1989,3.562,4.336
-2,opening_with_bullets,Heuristic Minimax + Alpha-Beta,3,5,MOVE_RIGHT,112,84,18,3,0.5423,3.562,4.336
-3,opening_with_bullets,Minimax,3,5,MOVE_UP,259,216,0,3,0.9059,-0.038,0.0
-3,opening_with_bullets,Alpha-Beta,3,5,MOVE_UP,59,41,10,3,0.2118,-0.038,0.0
-3,opening_with_bullets,Heuristic Minimax,3,5,MOVE_RIGHT,259,216,0,3,1.1586,3.562,4.336
-3,opening_with_bullets,Heuristic Minimax + Alpha-Beta,3,5,MOVE_RIGHT,112,84,18,3,0.5244,3.562,4.336
-4,facing_tanks,Minimax,3,5,MOVE_UP,259,216,0,3,0.6914,-7.2,0.0
-4,facing_tanks,Alpha-Beta,3,5,MOVE_UP,59,41,10,3,0.1542,-7.2,0.0
-4,facing_tanks,Heuristic Minimax,3,5,FIRE,259,216,0,3,0.8252,-5.65,-4.85
-4,facing_tanks,Heuristic Minimax + Alpha-Beta,3,5,FIRE,107,76,20,3,0.3635,-5.65,-4.85
-5,enemy_at_one_hp,Minimax,3,5,MOVE_UP,241,201,0,3,0.6249,32.8,40.0
-5,enemy_at_one_hp,Alpha-Beta,3,5,MOVE_UP,59,41,10,3,0.1581,32.8,40.0
-5,enemy_at_one_hp,Heuristic Minimax,3,5,MOVE_DOWN,241,201,0,3,0.8014,34.4,35.2
-5,enemy_at_one_hp,Heuristic Minimax + Alpha-Beta,3,5,MOVE_DOWN,77,54,14,3,0.2644,34.4,35.2
-6,own_tank_at_one_hp,Minimax,3,5,MOVE_UP,235,196,0,3,0.5925,-47.2,-40.0
-6,own_tank_at_one_hp,Alpha-Beta,3,5,MOVE_UP,59,41,10,3,0.1533,-47.2,-40.0
-6,own_tank_at_one_hp,Heuristic Minimax,3,5,MOVE_UP,235,196,0,3,0.7516,-47.2,-46.4
-6,own_tank_at_one_hp,Heuristic Minimax + Alpha-Beta,3,5,MOVE_UP,99,69,22,3,0.337,-47.2,-46.4
-7,destructible_cover,Minimax,3,5,MOVE_UP,259,216,0,3,0.6334,-7.2,0.0
-7,destructible_cover,Alpha-Beta,3,5,MOVE_UP,59,41,10,3,0.1552,-7.2,0.0
-7,destructible_cover,Heuristic Minimax,3,5,MOVE_DOWN,259,216,0,3,0.8061,-5.6,-4.8
-7,destructible_cover,Heuristic Minimax + Alpha-Beta,3,5,MOVE_DOWN,75,52,14,3,0.2424,-5.6,-4.8
-MEAN,,Minimax,3,5,,253.75,211.62,0,3,0.7166,-4.51,0.0
-MEAN,,Alpha-Beta,3,5,,59,41,10,3,0.1721,-4.51,0.0
-MEAN,,Heuristic Minimax,3,5,,253.75,211.62,0,3,0.9143,-2.116,-1.322
-MEAN,,Heuristic Minimax + Alpha-Beta,3,5,,109,80.12,17.75,3,0.4098,-2.116,-1.322
+0,opening,Minimax,3,5,MOVE_UP,259,216,0,3,1.6058,-3.6,0.0
+0,opening,Alpha-Beta,3,5,MOVE_UP,59,41,10,3,0.4139,-3.6,0.0
+0,opening,Heuristic Minimax,3,5,MOVE_RIGHT,259,216,0,3,3.5954,0.0,0.8
+0,opening,Heuristic Minimax + Alpha-Beta,3,5,MOVE_RIGHT,145,111,18,3,6.1365,0.0,0.8
+1,opening,Minimax,3,5,MOVE_UP,259,216,0,3,5.5962,-3.6,0.0
+1,opening,Alpha-Beta,3,5,MOVE_UP,59,41,10,3,0.8604,-3.6,0.0
+1,opening,Heuristic Minimax,3,5,MOVE_RIGHT,259,216,0,3,4.8962,0.0,0.8
+1,opening,Heuristic Minimax + Alpha-Beta,3,5,MOVE_RIGHT,145,111,18,3,1.1802,0.0,0.8
+2,opening_with_bullets,Minimax,3,5,MOVE_UP,259,216,0,3,2.1369,-0.038,0.0
+2,opening_with_bullets,Alpha-Beta,3,5,MOVE_UP,59,41,10,3,0.5316,-0.038,0.0
+2,opening_with_bullets,Heuristic Minimax,3,5,MOVE_RIGHT,259,216,0,3,2.8204,3.562,4.336
+2,opening_with_bullets,Heuristic Minimax + Alpha-Beta,3,5,MOVE_RIGHT,112,84,18,3,1.2666,3.562,4.336
+3,opening_with_bullets,Minimax,3,5,MOVE_UP,259,216,0,3,2.1031,-0.038,0.0
+3,opening_with_bullets,Alpha-Beta,3,5,MOVE_UP,59,41,10,3,0.5103,-0.038,0.0
+3,opening_with_bullets,Heuristic Minimax,3,5,MOVE_RIGHT,259,216,0,3,2.7741,3.562,4.336
+3,opening_with_bullets,Heuristic Minimax + Alpha-Beta,3,5,MOVE_RIGHT,112,84,18,3,1.2652,3.562,4.336
+4,facing_tanks,Minimax,3,5,MOVE_UP,259,216,0,3,1.5332,-7.2,0.0
+4,facing_tanks,Alpha-Beta,3,5,MOVE_UP,59,41,10,3,0.3874,-7.2,0.0
+4,facing_tanks,Heuristic Minimax,3,5,FIRE,259,216,0,3,1.9061,-5.65,-4.85
+4,facing_tanks,Heuristic Minimax + Alpha-Beta,3,5,FIRE,107,76,20,3,0.8664,-5.65,-4.85
+5,enemy_at_one_hp,Minimax,3,5,MOVE_UP,241,201,0,3,1.5226,32.8,40.0
+5,enemy_at_one_hp,Alpha-Beta,3,5,MOVE_UP,59,41,10,3,0.3756,32.8,40.0
+5,enemy_at_one_hp,Heuristic Minimax,3,5,MOVE_DOWN,241,201,0,3,1.8137,34.4,35.2
+5,enemy_at_one_hp,Heuristic Minimax + Alpha-Beta,3,5,MOVE_DOWN,77,54,14,3,0.6193,34.4,35.2
+6,own_tank_at_one_hp,Minimax,3,5,MOVE_UP,235,196,0,3,1.4473,-47.2,-40.0
+6,own_tank_at_one_hp,Alpha-Beta,3,5,MOVE_UP,59,41,10,3,0.458,-47.2,-40.0
+6,own_tank_at_one_hp,Heuristic Minimax,3,5,MOVE_UP,235,196,0,3,2.2408,-47.2,-46.4
+6,own_tank_at_one_hp,Heuristic Minimax + Alpha-Beta,3,5,MOVE_UP,99,69,22,3,0.8268,-47.2,-46.4
+7,destructible_cover,Minimax,3,5,MOVE_UP,259,216,0,3,1.5665,-7.2,0.0
+7,destructible_cover,Alpha-Beta,3,5,MOVE_UP,59,41,10,3,0.3571,-7.2,0.0
+7,destructible_cover,Heuristic Minimax,3,5,MOVE_DOWN,259,216,0,3,1.8926,-5.6,-4.8
+7,destructible_cover,Heuristic Minimax + Alpha-Beta,3,5,MOVE_DOWN,75,52,14,3,0.9469,-5.6,-4.8
+MEAN,,Minimax,3,5,,253.75,211.62,0,3,2.1889,-4.51,0.0
+MEAN,,Alpha-Beta,3,5,,59,41,10,3,0.4868,-4.51,0.0
+MEAN,,Heuristic Minimax,3,5,,253.75,211.62,0,3,2.7424,-2.116,-1.322
+MEAN,,Heuristic Minimax + Alpha-Beta,3,5,,109,80.12,17.75,3,1.6385,-2.116,-1.322

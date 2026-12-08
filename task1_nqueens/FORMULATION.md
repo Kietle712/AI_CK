@@ -134,4 +134,4 @@ outperform standard Min-Conflicts on the tested sizes and metrics.
 
 The experiment can be reproduced from the project root with:
 
-`py -3 -m task1_nqueens.experiment --sizes 4 6 8 10 12 --trials 30 --seed 2026 --csv results/nqueens_req3.csv`
+`py -3 -m task1_nqueens.experiment --sizes 4 6 8 10 12 --trials 30 --seed 2026 --csv results/nqueens.csv.csv`
